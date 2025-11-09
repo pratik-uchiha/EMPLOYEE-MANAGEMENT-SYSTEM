@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import DefaultLayoutAdmin from '../../../../layout/DefaultLayoutAdmin';
-import DataPegawaiPeople from '../../../../Utils/DataPegawaiPeople';
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { BreadcrumbAdmin, ButtonOne } from '../../../../components';
 import { FaRegEdit, FaPlus } from 'react-icons/fa'
 import { BsTrash3 } from 'react-icons/bs'
@@ -11,16 +10,49 @@ import { MdOutlineKeyboardArrowDown } from 'react-icons/md'
 const ITEMS_PER_PAGE = 4;
 
 const DataPegawai = () => {
+    const navigate = useNavigate();
     const [currentPage, setCurrentPage] = useState(1);
     const [startIndex, setStartIndex] = useState(0);
     const [endIndex, setEndIndex] = useState(ITEMS_PER_PAGE);
     const [dataPegawai, setDataPegawai] = useState([]);
+    const [allDataPegawai, setAllDataPegawai] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
 
-    const totalPages = Math.ceil(DataPegawaiPeople.length / ITEMS_PER_PAGE);
+    // Fetch data from API
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                setLoading(true);
+                const res = await fetch('http://localhost:5000/data_pegawai', {
+                    credentials: 'include'
+                });
+                if (!res.ok) {
+                    if (res.status === 401) {
+                        navigate('/admin/login');
+                        return;
+                    }
+                    throw new Error('Failed to fetch employee data');
+                }
+                const data = await res.json();
+                setAllDataPegawai(data);
+                setDataPegawai(data.slice(startIndex, endIndex));
+                setError(null);
+            } catch (err) {
+                console.error('Error fetching data:', err);
+                setError(err.message);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchData();
+    }, []);
+
+    const totalPages = Math.ceil(allDataPegawai.length / ITEMS_PER_PAGE);
 
     useEffect(() => {
-        setDataPegawai(DataPegawaiPeople.slice(startIndex, endIndex));
-    }, [startIndex, endIndex]);
+        setDataPegawai(allDataPegawai.slice(startIndex, endIndex));
+    }, [startIndex, endIndex, allDataPegawai]);
 
     const goToPrevPage = () => {
         if (currentPage > 1) {
@@ -41,10 +73,10 @@ const DataPegawai = () => {
 
     return (
         <DefaultLayoutAdmin>
-            <BreadcrumbAdmin pageName='Data Pegawai' />
+            <BreadcrumbAdmin pageName='Employees' />
             <Link to="/admin/master-data/data-pegawai/form-data-pegawai" >
                 <ButtonOne  >
-                    <span>Tambah Pegawai</span>
+                    <span>Add Employee</span>
                     <span>
                         <FaPlus />
                     </span>
@@ -59,8 +91,8 @@ const DataPegawai = () => {
                             </span>
                             <select className='relative  appearance-none rounded border border-stroke bg-transparent py-3 px-8 outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input'>
                                 <option value=''>Status</option>
-                                <option value=''>Karyawan Tetap</option>
-                                <option value=''>Karyawan Tidak Tetap</option>
+                                <option value=''>Permanent Employee</option>
+                                <option value=''>Temporary Employee</option>
                             </select>
                         </div>
                     </div>
@@ -87,19 +119,19 @@ const DataPegawai = () => {
                                     NIK
                                 </th>
                                 <th className='py-4 px-4 font-medium text-black dark:text-white'>
-                                    Nama Pegawai
+                                    Employee Name
                                 </th>
                                 <th className='py-4 px-4 font-medium text-black dark:text-white'>
-                                    Jenis Kelamin
+                                    Gender
                                 </th>
                                 <th className='py-4 px-4 font-medium text-black dark:text-white'>
-                                    Tanggal Masuk
+                                    Start Date
                                 </th>
                                 <th className='py-4 px-4 font-medium text-black dark:text-white'>
                                     Status
                                 </th>
                                 <th className='py-4 px-4 font-medium text-black dark:text-white'>
-                                    Hak Akses
+                                    Access Role
                                 </th>
                                 <th className='py-4 px-4 font-medium text-black dark:text-white'>
                                     Actions
@@ -107,45 +139,91 @@ const DataPegawai = () => {
                             </tr>
                         </thead>
                         <tbody>
-                            {dataPegawai.map((dataPegawai) => {
-                                return (
-                                    <tr key={dataPegawai.id}>
-                                        <td className='border-b border-[#eee] py-5 px-4 pl-9 dark:border-strokedark'>
-                                            <div className="h-12.5 w-15">
-                                                <div className='rounded-full overflow-hidden'>{dataPegawai.photo}</div>
-                                            </div>
-                                        </td>
-                                        <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
-                                            <p className='text-black dark:text-white'>{dataPegawai.nik}</p>
-                                        </td>
-                                        <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
-                                            <p className='text-black dark:text-white'>{dataPegawai.namaPegawai}</p>
-                                        </td>
-                                        <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
-                                            <p className='text-black dark:text-white'>{dataPegawai.jenisKelamin}</p>
-                                        </td>
-                                        <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
-                                            <p className='text-black dark:text-white'>{dataPegawai.tanggalMasuk}</p>
-                                        </td>
-                                        <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
-                                            <p className='text-black dark:text-white'>{dataPegawai.status}</p>
-                                        </td>
-                                        <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
-                                            <p className='text-black dark:text-white'>{dataPegawai.hakAkses}</p>
-                                        </td>
-                                        <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
-                                            <div className='flex items-center space-x-3.5'>
-                                                <button className='hover:text-black'>
-                                                    <FaRegEdit className="text-primary text-xl hover:text-black dark:hover:text-white" />
-                                                </button>
-                                                <button className='hover:text-black'>
-                                                    <BsTrash3 className="text-danger text-xl hover:text-black dark:hover:text-white" />
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                );
-                            })}
+                            {loading ? (
+                                <tr>
+                                    <td colSpan="8" className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
+                                        <p className='text-black dark:text-white'>Loading...</p>
+                                    </td>
+                                </tr>
+                            ) : error ? (
+                                <tr>
+                                    <td colSpan="8" className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
+                                        <p className='text-red-500'>{error}</p>
+                                    </td>
+                                </tr>
+                            ) : dataPegawai.length === 0 ? (
+                                <tr>
+                                    <td colSpan="8" className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
+                                        <p className='text-black dark:text-white'>No employee data found</p>
+                                    </td>
+                                </tr>
+                            ) : (
+                                dataPegawai.map((pegawai) => {
+                                    return (
+                                        <tr key={pegawai.id}>
+                                            <td className='border-b border-[#eee] py-5 px-4 pl-9 dark:border-strokedark'>
+                                                <div className="h-12.5 w-15">
+                                                    <img 
+                                                        src={`http://localhost:5000/images/${pegawai.photo}`} 
+                                                        alt={pegawai.nama_pegawai}
+                                                        className='h-12 w-12 rounded-full object-cover'
+                                                    />
+                                                </div>
+                                            </td>
+                                            <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
+                                                <p className='text-black dark:text-white'>{pegawai.nik}</p>
+                                            </td>
+                                            <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
+                                                <p className='text-black dark:text-white'>{pegawai.nama_pegawai}</p>
+                                            </td>
+                                            <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
+                                                <p className='text-black dark:text-white'>{pegawai.jenis_kelamin}</p>
+                                            </td>
+                                            <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
+                                                <p className='text-black dark:text-white'>{pegawai.tanggal_masuk}</p>
+                                            </td>
+                                            <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
+                                                <p className='text-black dark:text-white'>{pegawai.status}</p>
+                                            </td>
+                                            <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
+                                                <p className='text-black dark:text-white'>{pegawai.hak_akses}</p>
+                                            </td>
+                                            <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
+                                                <div className='flex items-center space-x-3.5'>
+                                                    <Link to={`/admin/master-data/data-pegawai/edit/${pegawai.id}`}>
+                                                        <button className='hover:text-black'>
+                                                            <FaRegEdit className="text-primary text-xl hover:text-black dark:hover:text-white" />
+                                                        </button>
+                                                    </Link>
+                                                    <button 
+                                                        onClick={async () => {
+                                                            if (window.confirm('Are you sure you want to delete this employee?')) {
+                                                                try {
+                                                                    const res = await fetch(`http://localhost:5000/data_pegawai/${pegawai.id}`, {
+                                                                        method: 'DELETE',
+                                                                        credentials: 'include'
+                                                                    });
+                                                                    if (res.ok) {
+                                                                        window.location.reload();
+                                                                    } else {
+                                                                        const data = await res.json();
+                                                                        alert(data.msg || 'Failed to delete employee');
+                                                                    }
+                                                                } catch (err) {
+                                                                    alert('Error deleting employee');
+                                                                }
+                                                            }
+                                                        }}
+                                                        className='hover:text-black'
+                                                    >
+                                                        <BsTrash3 className="text-danger text-xl hover:text-black dark:hover:text-white" />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })
+                            )}
                         </tbody>
                     </table>
                 </div>
@@ -153,7 +231,7 @@ const DataPegawai = () => {
                 <div className='flex justify-between items-center mt-4 flex-col md:flex-row md:justify-between'>
                     <div className='flex items-center space-x-2'>
                         <span className='text-gray-5 dark:text-gray-4 text-sm py-4'>
-                            Showing {startIndex}-{endIndex} of {DataPegawaiPeople.length} Data Pegawai
+                            Showing {startIndex + 1}-{Math.min(endIndex, allDataPegawai.length)} of {allDataPegawai.length} employees
                         </span>
                     </div>
                     <div className='flex space-x-2 py-4'>

@@ -3,7 +3,7 @@ import argon2 from "argon2";
 import path from "path";
 import fs from "fs";
 
-// menampilkan semua data Pegawai
+// show all employee data
 export const getDataPegawai = async (req, res) => {
     try {
         const response = await DataPegawai.findAll({
@@ -19,7 +19,7 @@ export const getDataPegawai = async (req, res) => {
     }
 }
 
-// method untuk mencari data Pegawai berdasarkan ID
+// method to find employee data by ID
 export const getDataPegawaiByID = async (req, res) => {
     try {
         const response = await DataPegawai.findOne({
@@ -35,7 +35,7 @@ export const getDataPegawaiByID = async (req, res) => {
         if(response){
             res.status(200).json(response);
         } else {
-            res.status(404).json({msg:'Data pegawai dengan ID tersebut tidak ditemukan'})
+            res.status(404).json({msg: 'Employee with the specified ID not found'});
         }
     } catch (error) {
         res.status(500).json({msg: error.message});
@@ -46,7 +46,7 @@ export const getDataPegawaiByID = async (req, res) => {
 
 // TODO: method untuk mencarai data pegawai berdasarkan Nama
 
-//  method untuk tambah data Pegawai
+// method to add a new employee
 export const createDataPegawai = async (req, res) => {
     const {
             nik, nama_pegawai,
@@ -55,7 +55,7 @@ export const createDataPegawai = async (req, res) => {
             status, hak_akses
         } = req.body;
 
-    if(password !== confPassword) return res.status(400).json({msg: "Password dan Confirm Password tidak cocok"});
+    if(password !== confPassword) return res.status(400).json({msg: "Passwords do not match"});
 
     if (req.files === null || req.files.photo === undefined) {
         return res.status(400).json({msg: "No File Uploaded"});
@@ -67,19 +67,19 @@ export const createDataPegawai = async (req, res) => {
     const url = `${req.protocol}://${req.get("host")}/images/${fileName}`;
     const allowedType = ['.png','.jpg','.jpeg'];
 
-    if(!allowedType.includes(ext.toLocaleLowerCase())) return res.status(422).json({msg: "invalid Images"});
+    if(!allowedType.includes(ext.toLocaleLowerCase())) return res.status(422).json({msg: "Invalid image type"});
 
     if(fileSize > 2000000) return res.status(422).json({msg: "Image must be less than 2 MB"});
 
     file.mv(`./public/images/${fileName}`, async(err) => {
         if(err) return res.status(500).json({msg: err.message});
-        const hashPassword = await argon2.hash(password);
+        // Store password as plain text (as requested)
         try {
             await DataPegawai.create({
                 nik: nik,
                 nama_pegawai: nama_pegawai,
                 username: username,
-                password: hashPassword,
+                password: password, // Store as plain text
                 jenis_kelamin: jenis_kelamin,
                 jabatan: jabatan,
                 tanggal_masuk: tanggal_masuk,
@@ -88,14 +88,15 @@ export const createDataPegawai = async (req, res) => {
                 url: url,
                 hak_akses: hak_akses
             });
-            res.status(201).json({msg: "Registrasi Berhasil"});
+            res.status(201).json({msg: "Registration successful"});
         } catch (error) {
             console.log(error.message);
+            res.status(500).json({msg: error.message});
         }
     })
 }
 
-// method untuk update data Pegawai
+// method to update employee data
 export const updateDataPegawai = async (req, res) => {
     const pegawai = await DataPegawai.findOne({
         where: {
@@ -103,7 +104,7 @@ export const updateDataPegawai = async (req, res) => {
         }
     });
 
-    if (!pegawai) return res.staus(404).json({msg: "Data pegawai tidak ditemukan"});
+    if (!pegawai) return res.status(404).json({msg: "Employee data not found"});
     const {
             nik, nama_pegawai,
             username, password, confPassword, jenis_kelamin,
@@ -119,9 +120,9 @@ export const updateDataPegawai = async (req, res) => {
         const fileSize = file.data.length;
         const ext = path.extname(file.name);
         fileName = file.md5 + ext;
-        const allowedType = ['.png', '.jpg', 'jpeg'];
+    const allowedType = ['.png', '.jpg', '.jpeg'];
 
-        if(!allowedType.includes(ext.toLocaleLowerCase())) return res.status(422).json({msg: "invalid Images"});
+    if(!allowedType.includes(ext.toLocaleLowerCase())) return res.status(422).json({msg: "Invalid image type"});
 
         if(fileSize > 2000000) return res.status(422).json({msg: "Image must be less than 2 MB"});
 
@@ -135,19 +136,19 @@ export const updateDataPegawai = async (req, res) => {
 
     const url = `${req.protocol}://${req.get("host")}/images/${fileName}`;
 
-    let hashPassword;
+    let newPassword;
     if(password === "" || password === null){
-        hashPassword = pegawai.password
+        newPassword = pegawai.password
     }else{
-        hashPassword = await argon2.hash(password);
+        newPassword = password; // Store as plain text
     }
-    if(password !== confPassword) return res.status(400).json({msg: "Password dan Confirm Password tidak cocok"});
+    if(password !== confPassword) return res.status(400).json({msg: "Passwords do not match"});
     try {
         await DataPegawai.update({
             nik: nik,
             nama_pegawai: nama_pegawai,
             username: username,
-            password: hashPassword,
+            password: newPassword,
             jenis_kelamin: jenis_kelamin,
             jabatan: jabatan,
             tanggal_masuk: tanggal_masuk,
@@ -160,27 +161,27 @@ export const updateDataPegawai = async (req, res) => {
                 id: pegawai.id
             }
         });
-        res.status(200).json({msg: "Data Pegawai Updated"});
+        res.status(200).json({msg: "Employee data updated"});
     } catch (error) {
         res.status(400).json({msg: error.message});
     }
 }
 
-// method untuk delete data Pegawai
+// method to delete employee data
 export const deleteDataPegawai = async (req, res) => {
     const pegawai = await DataPegawai.findOne({
         where: {
             id: req.params.id
         }
     });
-    if(!pegawai) return res.status(404).json({msg:"Data Pegawai tidak ditemukan"});
+    if(!pegawai) return res.status(404).json({msg: "Employee data not found"});
     try {
         await DataPegawai.destroy({
             where:{
                 id: pegawai.id
             }
         });
-        res.status(200).json({msg: "Data Pegawai Deleted"});
+        res.status(200).json({msg: "Employee data deleted"});
     } catch (error) {
         res.status(400).json({msg: error.message});
     }

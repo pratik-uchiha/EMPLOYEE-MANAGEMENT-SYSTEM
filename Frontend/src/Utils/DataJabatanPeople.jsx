@@ -9,7 +9,7 @@ const DataJabtanPeople = [
     },
     {
         id: 2,
-        titleJabatan: "Staff Marketing",
+        titleJabatan: "Marketing Staff",
         gajiPokok: "Rp. 2.500.000",
         tunjanganTransport: "Rp. 300.000",
         uangMakan: "Rp. 200.000",
@@ -36,7 +36,7 @@ const DataJabtanPeople = [
     },
     {
         id: 5,
-        titleJabatan: "Non Staf",
+        titleJabatan: "Non Staff",
         gajiPokok: "Rp. 2.500.000",
         tunjanganTransport: "Rp. 300.000",
         uangMakan: "Rp. 200.000",
@@ -45,7 +45,7 @@ const DataJabtanPeople = [
     },
     {
         id: 6,
-        titleJabatan: "Supervisi",
+        titleJabatan: "Supervisor",
         gajiPokok: "Rp. 2.200.000",
         tunjanganTransport: "Rp. 300.000",
         uangMakan: "Rp. 200.000",

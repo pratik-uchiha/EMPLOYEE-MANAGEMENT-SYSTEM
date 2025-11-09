@@ -1,42 +1,73 @@
-import React from 'react';
-import { Link } from "react-router-dom";
+import React, { useState } from 'react';
+import { useNavigate } from "react-router-dom";
 import DefaultLayoutPegawai from '../../../../layout/DefaultLayoutPegawai';
 import { BreadcrumbPegawai, ButtonOne } from '../../../../components';
 import { TfiLock } from 'react-icons/tfi'
 
 const UbahPasswordPegawai = () => {
+    const navigate = useNavigate();
+    const [password, setPassword] = useState('');
+    const [confPassword, setConfPassword] = useState('');
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        try{
+            const meRes = await fetch('http://localhost:5000/me', { credentials: 'include' });
+            if(!meRes.ok) throw new Error('Not authenticated');
+            const me = await meRes.json();
+            const id = me.id;
+            const res = await fetch(`http://localhost:5000/data_pegawai/${id}`, {
+                method: 'PATCH',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password, confPassword })
+            });
+            const data = await res.json();
+            if(!res.ok) throw new Error(data.msg || data.message || 'Failed to update password');
+            alert('Password updated');
+            navigate('/pegawai/dashboard');
+        }catch(err){
+            alert('Error: ' + err.message);
+            console.error(err);
+        }
+    }
+
     return (
         <DefaultLayoutPegawai>
-            <BreadcrumbPegawai pageName='Form Ganti Password' />
+            <BreadcrumbPegawai pageName='Change Password' />
 
             <div className='sm:grid-cols-2'>
                 <div className='flex flex-col gap-9'>
                     <div className='rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark'>
                         <div className='border-b border-stroke py-4 px-6.5 dark:border-strokedark'>
                             <h3 className='font-medium text-black dark:text-white'>
-                                Form Ganti Password
+                                Change Password
                             </h3>
                         </div>
-                        <form action='#'>
+                        <form onSubmit={handleSubmit}>
                             <div className='p-6.5'>
                                 <div className='mb-4.5 '>
                                     <div className='w-full mb-4'>
                                         <label className='mb-4 block text-black dark:text-white'>
-                                            Password Baru <span className='text-meta-1'>*</span>
+                                            New Password <span className='text-meta-1'>*</span>
                                         </label>
                                         <input
+                                            value={password}
+                                            onChange={(e) => setPassword(e.target.value)}
                                             type='password'
-                                            placeholder='Masukkan password baru'
+                                            placeholder='Enter new password'
                                             className='w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary'
                                         />
                                     </div>
                                     <div className='w-full mb-4'>
                                         <label className='mb-4 block text-black dark:text-white'>
-                                            Ulangi Password Baru <span className='text-meta-1'>*</span>
+                                            Confirm New Password <span className='text-meta-1'>*</span>
                                         </label>
                                         <input
+                                            value={confPassword}
+                                            onChange={(e) => setConfPassword(e.target.value)}
                                             type='password'
-                                            placeholder='Masukkan ulangi password baru'
+                                            placeholder='Re-enter new password'
                                             className='w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary'
                                         />
                                         <TfiLock className="absolute right-4 top-4 text-xl" />
@@ -45,11 +76,9 @@ const UbahPasswordPegawai = () => {
                                 </div>
 
                                 <div className='flex flex-col md:flex-row w-full gap-3 text-center'>
-                                    <Link to="" >
-                                        <ButtonOne  >
-                                            <span>Simpan</span>
-                                        </ButtonOne>
-                                    </Link>
+                                    <ButtonOne type='submit'>
+                                        <span>Save</span>
+                                    </ButtonOne>
                                 </div>
                             </div>
                         </form>

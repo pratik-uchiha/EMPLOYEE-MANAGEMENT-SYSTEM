@@ -1,8 +1,32 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { SidebarAdmin, HeaderAdmin, Footer } from '../../components';
 
 const DefaultLayoutAdmin = ({ children }) => {
-  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const res = await fetch('http://localhost:5000/me', {
+          credentials: 'include'
+        });
+        if (!res.ok || res.status === 401) {
+          navigate('/admin/login');
+          return;
+        }
+        const data = await res.json();
+        if (data.hak_akses !== 'admin') {
+          navigate('/admin/login');
+        }
+      } catch (err) {
+        console.error('Auth check failed:', err);
+        navigate('/admin/login');
+      }
+    };
+    checkAuth();
+  }, [navigate]);
 
   return (
     <div className='dark:bg-boxdark-2 dark:text-bodydark'>

@@ -1,5 +1,11 @@
+    const logout = async () => {
+        try {
+            await fetch('http://localhost:5000/logout', { method: 'DELETE', credentials: 'include' });
+        } catch {}
+        navigate('/pegawai/login');
+    }
 import React, { useState, useRef, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import PegawaiPhoto from '../../../../assets/images/user/gilbert.png'
 import { BiLogOut } from 'react-icons/bi'
 import { FiSettings } from 'react-icons/fi'
@@ -8,6 +14,7 @@ import { MdKeyboardArrowDown } from 'react-icons/md'
 
 const DropdownPegawai = () => {
     const [dropdownOpen, setDropdownOpen] = useState(false)
+    const navigate = useNavigate();
 
     const trigger = useRef(null)
     const dropdown = useRef(null)
@@ -81,13 +88,13 @@ const DropdownPegawai = () => {
                     <li>
                     </li>
                     <li>
-                        <Link
-                            to='/pegawai/login'
+                        <button
+                            onClick={logout}
                             className='flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base'
                         >
                             <BiLogOut className="text-xl" />
                             Log Out
-                        </Link>
+                        </button>
                     </li>
                 </ul>
             </div>

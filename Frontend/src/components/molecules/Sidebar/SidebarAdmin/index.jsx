@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import SidebarLinkGroup from '../SidebarLinkGroup'
-import Logo from '../../../../assets/images/logo/logo.svg'
 import { AiOutlineArrowLeft } from 'react-icons/ai'
 import { RxDashboard } from 'react-icons/rx'
 import { FiDatabase, FiSettings } from 'react-icons/fi'
@@ -65,7 +64,7 @@ const SidebarAdmin = ({ sidebarOpen, setSidebarOpen }) => {
       {/* <!-- SIDEBAR HEADER --> */}
       <div className='flex items-center justify-center px-6 py-5.5 lg:py-6.5 object-cover'>
         <NavLink to='/admin/dashboard'>
-          <img src={Logo} alt='Logo' />
+          <img src={'/ChatGPT Image Nov 9, 2025, 11_19_51 PM.png'} alt='Logo' />
         </NavLink>
 
         <button
@@ -96,6 +95,33 @@ const SidebarAdmin = ({ sidebarOpen, setSidebarOpen }) => {
                 <RxDashboard />
                 Dashboard
               </NavLink>
+              <NavLink
+                to='/admin/leave'
+                className={`group relative flex items-center gap-2.5 rounded-sm py-2 px-4 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${pathname.includes('leave') &&
+                  'bg-graydark dark:bg-meta-4'
+                  }`}
+              >
+                <RxDashboard />
+                Leave
+              </NavLink>
+              <NavLink
+                to='/admin/performance'
+                className={`group relative flex items-center gap-2.5 rounded-sm py-2 px-4 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${pathname.includes('performance') &&
+                  'bg-graydark dark:bg-meta-4'
+                  }`}
+              >
+                <RxDashboard />
+                Performance
+              </NavLink>
+              <NavLink
+                to='/admin/insights'
+                className={`group relative flex items-center gap-2.5 rounded-sm py-2 px-4 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${pathname.includes('insights') &&
+                  'bg-graydark dark:bg-meta-4'
+                  }`}
+              >
+                <RxDashboard />
+                Insights
+              </NavLink>
               {/* <!-- Dashboard Admin --> */}
 
               {/* <!-- Master Data Admin --> */}
@@ -120,8 +146,8 @@ const SidebarAdmin = ({ sidebarOpen, setSidebarOpen }) => {
                             : setSidebarExpanded(true)
                         }}
                       >
-                        <FiDatabase />
-                        Master Data
+              <FiDatabase />
+              Master Data
                         <MdKeyboardArrowDown className={`absolute right-4 top-1/2 -translate-y-1/2 fill-current text-2xl ${open && 'rotate-180'
                           }`} />
                       </NavLink>
@@ -139,7 +165,7 @@ const SidebarAdmin = ({ sidebarOpen, setSidebarOpen }) => {
                                 (isActive && '!text-white')
                               }
                             >
-                              Data Pegawai
+                              Employee Data
                             </NavLink>
                           </li>
                           <li>
@@ -150,7 +176,7 @@ const SidebarAdmin = ({ sidebarOpen, setSidebarOpen }) => {
                                 (isActive && '!text-white')
                               }
                             >
-                              Data Jabatan
+                              Job Titles
                             </NavLink>
                           </li>
                         </ul>
@@ -185,7 +211,7 @@ const SidebarAdmin = ({ sidebarOpen, setSidebarOpen }) => {
                         }}
                       >
                         <FaRegMoneyBillAlt />
-                        Transaksi
+                        Transactions
                         <MdKeyboardArrowDown className={`absolute right-4 top-1/2 -translate-y-1/2 fill-current text-2xl ${open && 'rotate-180'
                           }`} />
                       </NavLink>
@@ -203,7 +229,7 @@ const SidebarAdmin = ({ sidebarOpen, setSidebarOpen }) => {
                                 (isActive && '!text-white')
                               }
                             >
-                              Data Absensi
+                              Attendance
                             </NavLink>
                           </li>
                           <li>
@@ -214,7 +240,7 @@ const SidebarAdmin = ({ sidebarOpen, setSidebarOpen }) => {
                                 (isActive && '!text-white')
                               }
                             >
-                              Setting Potongan Gaji
+                              Salary Deductions Settings
                             </NavLink>
                           </li>
                           <li>
@@ -225,7 +251,7 @@ const SidebarAdmin = ({ sidebarOpen, setSidebarOpen }) => {
                                 (isActive && '!text-white')
                               }
                             >
-                              Data Gaji
+                              Salaries
                             </NavLink>
                           </li>
                         </ul>
@@ -260,7 +286,7 @@ const SidebarAdmin = ({ sidebarOpen, setSidebarOpen }) => {
                         }}
                       >
                         <TfiPrinter />
-                        Laporan
+                        Reports
                         <MdKeyboardArrowDown className={`absolute right-4 top-1/2 -translate-y-1/2 fill-current text-2xl ${open && 'rotate-180'
                           }`} />
                       </NavLink>
@@ -278,7 +304,7 @@ const SidebarAdmin = ({ sidebarOpen, setSidebarOpen }) => {
                                 (isActive && '!text-white')
                               }
                             >
-                              Laporan Gaji
+                              Salary Reports
                             </NavLink>
                           </li>
                           <li>
@@ -289,7 +315,7 @@ const SidebarAdmin = ({ sidebarOpen, setSidebarOpen }) => {
                                 (isActive && '!text-white')
                               }
                             >
-                              Laporan Absensi
+                              Attendance Reports
                             </NavLink>
                           </li>
                           <li>
@@ -300,7 +326,7 @@ const SidebarAdmin = ({ sidebarOpen, setSidebarOpen }) => {
                                 (isActive && '!text-white')
                               }
                             >
-                              Slip Gaji
+                              Payslips
                             </NavLink>
                           </li>
                         </ul>
@@ -335,7 +361,7 @@ const SidebarAdmin = ({ sidebarOpen, setSidebarOpen }) => {
                         }}
                       >
                         <FiSettings />
-                        Pengaturan
+                        Settings
                         <MdKeyboardArrowDown className={`absolute right-4 top-1/2 -translate-y-1/2 fill-current text-2xl ${open && 'rotate-180'
                           }`} />
                       </NavLink>
@@ -353,7 +379,7 @@ const SidebarAdmin = ({ sidebarOpen, setSidebarOpen }) => {
                                 (isActive && '!text-white')
                               }
                             >
-                              Ubah Password
+                              Change Password
                             </NavLink>
                           </li>
                           <li>

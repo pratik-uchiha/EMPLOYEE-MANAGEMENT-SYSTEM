@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import DefaultLayoutPegawai from '../../../layout/DefaultLayoutPegawai';
-import DataGajiPegawaiPeople from '../../../utils/DataGajiPegawaiPeople';
+import DataGajiPegawaiPeople from '../../../Utils/DataGajiPegawaiPeople';
 import { BreadcrumbPegawai } from '../../../components';
 import { TfiPrinter } from 'react-icons/tfi'
 
@@ -36,7 +36,7 @@ const DataGajiPegawai = () => {
 
     return (
         <DefaultLayoutPegawai>
-            <BreadcrumbPegawai pageName='Data Gaji' />
+            <BreadcrumbPegawai pageName='Salary Data' />
 
             <div className='rounded-sm border border-stroke bg-white px-5 pt-6 pb-2.5 shadow-default dark:border-strokedark dark:bg-boxdark sm:px-7.5 xl:pb-1 mt-6'>
                 <div className='max-w-full overflow-x-auto py-4'>
@@ -44,25 +44,25 @@ const DataGajiPegawai = () => {
                         <thead>
                             <tr className='bg-gray-2 text-left dark:bg-meta-4'>
                                 <th className='py-4 px-4 font-medium text-black dark:text-white'>
-                                    Bulan/Tahun
+                                    Month/Year
                                 </th>
                                 <th className='py-4 px-4 font-medium text-black dark:text-white'>
-                                    Gaji Pokok
+                                    Base Salary
                                 </th>
                                 <th className='py-4 px-4 font-medium text-black dark:text-white'>
-                                    Tunjangan Transportasi
+                                    Transport Allowance
                                 </th>
                                 <th className='py-4 px-4 font-medium text-black dark:text-white'>
-                                    Uang Makan
+                                    Meal Allowance
                                 </th>
                                 <th className='py-4 px-4 font-medium text-black dark:text-white'>
-                                    Potongan
+                                    Deductions
                                 </th>
                                 <th className='py-4 px-4 font-medium text-black dark:text-white'>
-                                    Total Gaji
+                                    Total Salary
                                 </th>
                                 <th className='py-4 px-4 font-medium text-black dark:text-white'>
-                                    Cetak Slip
+                                    Print Slip
                                 </th>
                             </tr>
                         </thead>
@@ -104,8 +104,8 @@ const DataGajiPegawai = () => {
 
                 <div className='flex justify-between items-center mt-4 flex-col md:flex-row md:justify-between'>
                     <div className='flex items-center space-x-2'>
-                        <span className='text-gray-5 dark:text-gray-4 text-sm py-4'>
-                            Showing {startIndex}-{endIndex} of {DataGajiPegawaiPeople.length} Data Gaji
+                            <span className='text-gray-5 dark:text-gray-4 text-sm py-4'>
+                            Showing {startIndex}-{endIndex} of {DataGajiPegawaiPeople.length} salary entries
                         </span>
                     </div>
                     <div className='flex space-x-2 py-4'>

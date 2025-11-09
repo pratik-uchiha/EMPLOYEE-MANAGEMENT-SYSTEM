@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import DefaultLayoutAdmin from '../../../../layout/DefaultLayoutAdmin';
-import DataSettingPotonganGaji from '../../../../utils/DataSettingPotonganGaji';
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { BreadcrumbAdmin, ButtonOne } from '../../../../components';
 import { FaRegEdit, FaPlus } from 'react-icons/fa'
 import { BsTrash3 } from 'react-icons/bs'
@@ -10,16 +9,38 @@ import { BiSearch } from 'react-icons/bi'
 const ITEMS_PER_PAGE = 4;
 
 const SettingPotonganGaji = () => {
+    const navigate = useNavigate();
     const [currentPage, setCurrentPage] = useState(1);
     const [startIndex, setStartIndex] = useState(0);
     const [endIndex, setEndIndex] = useState(ITEMS_PER_PAGE);
     const [settingPotonganGaji, setSettingPotonganGaji] = useState([]);
+    const [all, setAll] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
 
-    const totalPages = Math.ceil(DataSettingPotonganGaji.length / ITEMS_PER_PAGE);
+    const totalPages = Math.ceil(all.length / ITEMS_PER_PAGE);
 
-    useEffect(() => {
-        setSettingPotonganGaji(DataSettingPotonganGaji.slice(startIndex, endIndex));
-    }, [startIndex, endIndex]);
+    const load = async () => {
+        setError('');
+        try {
+            setLoading(true);
+            const res = await fetch('http://localhost:5000/potongan_gaji', { credentials: 'include' });
+            if (!res.ok) {
+                if (res.status === 401) return navigate('/admin/login');
+                throw new Error('Failed to load deductions');
+            }
+            const data = await res.json();
+            setAll(data);
+            setSettingPotonganGaji(data.slice(startIndex, endIndex));
+        } catch (e) {
+            setError(e.message);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => { load(); }, []);
+    useEffect(() => { setSettingPotonganGaji(all.slice(startIndex, endIndex)); }, [startIndex, endIndex, all]);
 
     const goToPrevPage = () => {
         if (currentPage > 1) {
@@ -40,10 +61,10 @@ const SettingPotonganGaji = () => {
 
     return (
         <DefaultLayoutAdmin>
-            <BreadcrumbAdmin pageName='Setting Potongan Gaji' />
-            <Link to="/admin/transaksi/setting-potongan-gaji/form-setting-potongan-gaji" >
-                <ButtonOne  >
-                    <span>Tambah Potongan</span>
+            <BreadcrumbAdmin pageName='Salary Deduction Settings' />
+                <Link to="/admin/transaksi/setting-potongan-gaji/form-setting-potongan-gaji" >
+                    <ButtonOne  >
+                        <span>Add Deduction</span>
                     <span>
                         <FaPlus />
                     </span>
@@ -68,10 +89,10 @@ const SettingPotonganGaji = () => {
                         <thead>
                             <tr className='bg-gray-2 text-left dark:bg-meta-4'>
                                 <th className='py-4 px-4 font-medium text-black dark:text-white'>
-                                    Potongan Gaji
+                                    Deduction
                                 </th>
                                 <th className='py-4 px-4 font-medium text-black dark:text-white'>
-                                    Jumlah Potongan
+                                    Amount
                                 </th>
                                 <th className='py-4 px-4 font-medium text-black dark:text-white'>
                                     Actions
@@ -79,21 +100,34 @@ const SettingPotonganGaji = () => {
                             </tr>
                         </thead>
                         <tbody>
-                            {settingPotonganGaji.map((settingPotonganGaji) => {
+                            {loading ? (
+                                <tr><td colSpan="3" className='py-6 text-center'>Loading...</td></tr>
+                            ) : error ? (
+                                <tr><td colSpan="3" className='py-6 text-center text-red-500'>{error}</td></tr>
+                            ) : settingPotonganGaji.map((it) => {
                                 return (
-                                    <tr key={settingPotonganGaji.id}>
+                                    <tr key={it.id}>
                                         <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
-                                            <p className='text-black dark:text-white'>{settingPotonganGaji.potonganGaji}</p>
+                                            <p className='text-black dark:text-white'>{it.potongan}</p>
                                         </td>
                                         <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
-                                            <p className='text-black dark:text-white'>{settingPotonganGaji.jumlahPotongan}</p>
+                                            <p className='text-black dark:text-white'>{Number(it.jml_potongan).toLocaleString()}</p>
                                         </td>
                                         <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
                                             <div className='flex items-center space-x-3.5'>
-                                                <button className='hover:text-black'>
-                                                    <FaRegEdit className="text-primary text-xl hover:text-black dark:hover:text-white" />
-                                                </button>
-                                                <button className='hover:text-black'>
+                                                <Link to={`/admin/transaksi/setting-potongan-gaji/edit/${it.id}`}>
+                                                    <button className='hover:text-black'>
+                                                        <FaRegEdit className="text-primary text-xl hover:text-black dark:hover:text-white" />
+                                                    </button>
+                                                </Link>
+                                                <button className='hover:text-black' onClick={async () => {
+                                                    if (!window.confirm('Delete this deduction?')) return;
+                                                    try {
+                                                        const res = await fetch(`http://localhost:5000/potongan_gaji/${it.id}`, { method: 'DELETE', credentials: 'include' });
+                                                        if (!res.ok) throw new Error('Failed to delete');
+                                                        await load();
+                                                    } catch (e) { alert(e.message); }
+                                                }}>
                                                     <BsTrash3 className="text-danger text-xl hover:text-black dark:hover:text-white" />
                                                 </button>
                                             </div>
@@ -108,7 +142,7 @@ const SettingPotonganGaji = () => {
                 <div className='flex justify-between items-center mt-4 flex-col md:flex-row md:justify-between'>
                     <div className='flex items-center space-x-2'>
                         <span className='text-gray-5 dark:text-gray-4 text-sm py-4'>
-                            Showing {startIndex}-{endIndex} of {DataSettingPotonganGaji.length} Setting Potongan Gaji
+                            Showing {startIndex + 1}-{Math.min(endIndex, all.length)} of {all.length} deduction settings
                         </span>
                     </div>
                     <div className='flex space-x-2 py-4'>

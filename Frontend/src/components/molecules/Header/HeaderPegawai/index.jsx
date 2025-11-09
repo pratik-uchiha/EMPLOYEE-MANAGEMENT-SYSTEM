@@ -1,5 +1,4 @@
 import React from 'react'
-import LogoIcon from '../../../../assets/images/logo/logo-icon.svg'
 import { DropdownNotification, DarkModeSwitcher, DropdownPegawai } from '../../..'
 import { Link } from 'react-router-dom'
 import { BiSearch } from 'react-icons/bi'
@@ -52,7 +51,7 @@ const HeaderPegawai = (
                     {/* <!-- Hamburger Toggle BTN --> */}
 
                     <Link className='block flex-shrink-0 lg:hidden' to='/pegawai/dashboard'>
-                        <img src={LogoIcon} alt='Logo PT. Humpus Karbometil Selulosa' />
+                        <img src={'/ChatGPT Image Nov 9, 2025, 11_19_51 PM.png'} alt='App Logo' />
                     </Link>
                 </div>
 

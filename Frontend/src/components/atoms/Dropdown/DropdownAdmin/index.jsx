@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import AdminPhoto from '../../../../assets/images/user/admin.svg'
 import { BiLogOut } from 'react-icons/bi'
 import { FiSettings } from 'react-icons/fi'
@@ -8,6 +8,7 @@ import { MdKeyboardArrowDown } from 'react-icons/md'
 
 const DropdownAdmin = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false)
+  const navigate = useNavigate();
 
   const trigger = useRef(null)
   const dropdown = useRef(null)
@@ -37,6 +38,13 @@ const DropdownAdmin = () => {
     document.addEventListener('keydown', keyHandler)
     return () => document.removeEventListener('keydown', keyHandler)
   })
+
+  const logout = async () => {
+    try {
+      await fetch('http://localhost:5000/logout', { method: 'DELETE', credentials: 'include' });
+    } catch {}
+    navigate('/admin/login');
+  }
 
   return (
     <div className='relative'>
@@ -81,13 +89,13 @@ const DropdownAdmin = () => {
           <li>
           </li>
           <li>
-            <Link
-              to='/'
+            <button
+              onClick={logout}
               className='flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base'
             >
               <BiLogOut className="text-xl" />
               Log Out
-            </Link>
+            </button>
           </li>
         </ul>
       </div>

@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import SidebarLinkGroup from '../SidebarLinkGroup'
-import Logo from '../../../../assets/images/logo/logo.svg'
 import { AiOutlineArrowLeft } from 'react-icons/ai'
 import { RxDashboard } from 'react-icons/rx'
 import { FaRegMoneyBillAlt } from 'react-icons/fa'
@@ -64,7 +63,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
       {/* <!-- SIDEBAR HEADER --> */}
       <div className='flex items-center justify-center px-6 py-5.5 lg:py-6.5 object-cover'>
         <NavLink to='/pegawai/dashboard'>
-          <img src={Logo} alt='Logo' />
+          <img src={'/ChatGPT Image Nov 9, 2025, 11_19_51 PM.png'} alt='Logo' />
         </NavLink>
 
         <button
@@ -94,9 +93,20 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                 <RxDashboard />
                 Dashboard
               </NavLink>
+              <li>
+                <NavLink
+                  to='/pegawai/leave'
+                  className={`group relative flex items-center gap-2.5 rounded-sm py-2 px-4 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${pathname.includes('leave') &&
+                    'bg-graydark dark:bg-meta-4'
+                    }`}
+                >
+                  <RxDashboard />
+                  Leave
+                </NavLink>
+              </li>
               {/* <!-- Dashboard Admin --> */}
 
-              {/* <!-- Data Gaji Pegawai--> */}
+              {/* <!-- Employee Salary Data--> */}
               <li>
                 <NavLink
                   to='/pegawai/data-gaji'
@@ -105,10 +115,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                     }`}
                 >
                   <FaRegMoneyBillAlt />
-                  Data Gaji
+                  Salary Data
                 </NavLink>
               </li>
-              {/* <!-- Data Gaji Pegawai --> */}
+              {/* <!-- Employee Salary Data --> */}
 
               {/* <!-- Pengaturan Admin --> */}
               <SidebarLinkGroup
@@ -133,7 +143,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                         }}
                       >
                         <FiSettings />
-                        Pengaturan
+                        Settings
                         <MdKeyboardArrowDown className={`absolute right-4 top-1/2 -translate-y-1/2 fill-current text-2xl ${open && 'rotate-180'
                           }`} />
                       </NavLink>
@@ -151,7 +161,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                                 (isActive && '!text-white')
                               }
                             >
-                              Ubah Password
+                              Change Password
                             </NavLink>
                           </li>
                           <li>

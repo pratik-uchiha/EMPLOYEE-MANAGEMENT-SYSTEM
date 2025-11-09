@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from "react-router-dom";
 import DefaultLayoutAdmin from '../../../../layout/DefaultLayoutAdmin';
-import DataGajiPegawai from '../../../../utils/DataGajiPegawai';
 import { Link } from "react-router-dom";
 import { BreadcrumbAdmin, ButtonOne } from '../../../../components';
 import { FaRegEdit } from 'react-icons/fa'
@@ -12,16 +12,51 @@ import { TfiEye, TfiPrinter } from 'react-icons/tfi'
 const ITEMS_PER_PAGE = 4;
 
 const DataGaji = () => {
+    const navigate = useNavigate();
     const [currentPage, setCurrentPage] = useState(1);
     const [startIndex, setStartIndex] = useState(0);
     const [endIndex, setEndIndex] = useState(ITEMS_PER_PAGE);
     const [dataGaji, setDataGaji] = useState([]);
+    const [allDataGaji, setAllDataGaji] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [selectedMonth, setSelectedMonth] = useState('');
+    const [selectedYear, setSelectedYear] = useState('');
 
-    const totalPages = Math.ceil(DataGajiPegawai.length / ITEMS_PER_PAGE);
+    // Fetch data from API
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                setLoading(true);
+                const res = await fetch('http://localhost:5000/data_gaji', {
+                    credentials: 'include'
+                });
+                if (!res.ok) {
+                    if (res.status === 401) {
+                        navigate('/admin/login');
+                        return;
+                    }
+                    throw new Error('Failed to fetch salary data');
+                }
+                const data = await res.json();
+                setAllDataGaji(data);
+                setDataGaji(data.slice(startIndex, endIndex));
+                setError(null);
+            } catch (err) {
+                console.error('Error fetching data:', err);
+                setError(err.message);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchData();
+    }, []);
+
+    const totalPages = Math.ceil(allDataGaji.length / ITEMS_PER_PAGE);
 
     useEffect(() => {
-        setDataGaji(DataGajiPegawai.slice(startIndex, endIndex));
-    }, [startIndex, endIndex]);
+        setDataGaji(allDataGaji.slice(startIndex, endIndex));
+    }, [startIndex, endIndex, allDataGaji]);
 
     const goToPrevPage = () => {
         if (currentPage > 1) {
@@ -41,45 +76,45 @@ const DataGaji = () => {
 
     return (
         <DefaultLayoutAdmin>
-            <BreadcrumbAdmin pageName='Data Gaji Pegawai' />
+            <BreadcrumbAdmin pageName='Employee Salaries' />
 
             <div className='rounded-sm border border-stroke bg-white px-5 pt-2 pb-2.5 shadow-default dark:border-strokedark dark:bg-boxdark sm:px-7.5 xl:pb-10 mt-6'>
                 <div className='border-b border-stroke py-2 dark:border-strokedark'>
                     <h3 className='font-medium text-black dark:text-white'>
-                        Filter Data Gaji Pegawai
+                        Filter Employee Salaries
                     </h3>
                 </div>
 
                 <div className="flex justify-between items-center mt-4 flex-col md:flex-row md:justify-between">
                     <div className="relative w-full md:w-1/4 md:mr-2 mb-4 md:mb-0">
-                        <div className='relative'><span className='px-4'> Bulan</span>
+                        <div className='relative'><span className='px-4'> Month</span>
                             <span className='absolute top-1/2 left-55 z-30 -translate-y-1/2 text-xl'>
                                 <MdOutlineKeyboardArrowDown />
                             </span>
                             <select className='relative appearance-none rounded border border-stroke bg-transparent py-2 px-12 outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input'>
-                                <option value=''>Pilih Bulan</option>
-                                <option value=''>Januari</option>
-                                <option value=''>Februari</option>
-                                <option value=''>Maret</option>
+                                <option value=''>Select Month</option>
+                                <option value=''>January</option>
+                                <option value=''>February</option>
+                                <option value=''>March</option>
                                 <option value=''>April</option>
-                                <option value=''>Mei</option>
-                                <option value=''>Juni</option>
-                                <option value=''>Juli</option>
-                                <option value=''>Agustus</option>
+                                <option value=''>May</option>
+                                <option value=''>June</option>
+                                <option value=''>July</option>
+                                <option value=''>August</option>
                                 <option value=''>September</option>
-                                <option value=''>Oktober</option>
+                                <option value=''>October</option>
                                 <option value=''>November</option>
-                                <option value=''>Desember</option>
+                                <option value=''>December</option>
                             </select>
                         </div>
                     </div>
                     <div className="relative w-full md:w-1/4 md:mr-2 mb-4 md:mb-0">
-                        <div className='relative'><span className='px-4'>Tahun</span>
+                        <div className='relative'><span className='px-4'>Year</span>
                             <span className='absolute top-1/2 left-55 z-30 -translate-y-1/2 text-xl'>
                                 <MdOutlineKeyboardArrowDown />
                             </span>
                             <select className='relative appearance-none rounded border border-stroke bg-transparent py-2 px-12 outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input'>
-                                <option value=''>Pilih Tahun</option>
+                                <option value=''>Select Year</option>
                                 <option value=''>2020</option>
                                 <option value=''>2021</option>
                                 <option value=''>2022</option>
@@ -95,7 +130,7 @@ const DataGaji = () => {
                         <div className="relative w-full md:w-1/2 mb-4 md:mb-0 ">
                             <Link to="/admin/transaksi/data-gaji">
                                 <ButtonOne className="bg-primary">
-                                    <span>Tampilkan Data</span>
+                                    <span>Show Data</span>
                                     <span>
                                         <TfiEye />
                                     </span>
@@ -105,7 +140,7 @@ const DataGaji = () => {
                         <div className="relative w-full md:w-1/2  mb-4 md:mb-0">
                             <Link to="/admin/transaksi/data-gaji">
                                 <ButtonOne>
-                                    <span>Cetak Daftar Gaji</span>
+                                    <span>Print Payroll</span>
                                     <span>
                                         <TfiPrinter />
                                     </span>
@@ -116,8 +151,8 @@ const DataGaji = () => {
                 </div>
 
                 <div className="bg-gray-2 text-left dark:bg-meta-4 mt-6">
-                    <h2 className="px-4 py-2 text-black dark:text-white">Menampilkan Data Gaji Pegawai Bulan:
-                        <span className="font-medium"> April</span> Tahun:<span className="font-medium"> 2023</span></h2>
+                    <h2 className="px-4 py-2 text-black dark:text-white">Showing Employee Salaries for Month:
+                        <span className="font-medium"> April</span> Year:<span className="font-medium"> 2023</span></h2>
                 </div>
             </div>
 
@@ -143,28 +178,28 @@ const DataGaji = () => {
                                     NIK
                                 </th>
                                 <th className='py-2 px-2 font-medium text-black dark:text-white'>
-                                    Nama <br /> Pegawai
+                                    Employee <br /> Name
                                 </th>
                                 <th className='py-2 px-2 font-medium text-black dark:text-white'>
-                                    Jenis <br /> Kelamin
+                                    Gender
                                 </th>
                                 <th className='py-2 px-2 font-medium text-black dark:text-white'>
-                                    Jabatan
+                                    Position
                                 </th>
                                 <th className='py-2 px-2 font-medium text-black dark:text-white'>
-                                    Gaji <br /> Pokok
+                                    Basic <br /> Salary
                                 </th>
                                 <th className='py-2 px-2 font-medium text-black dark:text-white'>
-                                    Tunjangan <br />Transport
+                                    Transport <br /> Allowance
                                 </th>
                                 <th className='py-2 px-2 font-medium text-black dark:text-white'>
-                                    Uang <br /> Makan
+                                    Meal <br /> Allowance
                                 </th>
                                 <th className='py-2 px-2 font-medium text-black dark:text-white'>
-                                    Potongan
+                                    Deductions
                                 </th>
                                 <th className='py-2 px-2 font-medium text-black dark:text-white'>
-                                    Total <br /> Gaji
+                                    Total <br /> Salary
                                 </th>
                                 <th className='py-2 px-2 font-medium text-black dark:text-white'>
                                     Actions
@@ -172,49 +207,69 @@ const DataGaji = () => {
                             </tr>
                         </thead>
                         <tbody>
-                            {dataGaji.map((dataGaji) => {
-                                return (
-                                    <tr key={dataGaji.id}>
-                                        <td className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
-                                            <p className='text-black dark:text-white'>{dataGaji.nik}</p>
-                                        </td>
-                                        <td className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
-                                            <p className='text-black dark:text-white'>{dataGaji.namaPegawai}</p>
-                                        </td>
-                                        <td className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
-                                            <p className='text-black dark:text-white'>{dataGaji.jenisKelamin}</p>
-                                        </td>
-                                        <td className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
-                                            <p className='text-black dark:text-white'>{dataGaji.titleJabatan}</p>
-                                        </td>
-                                        <td className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
-                                            <p className='text-black dark:text-white'>{dataGaji.gajiPokok}</p>
-                                        </td>
-                                        <td className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
-                                            <p className='text-black dark:text-white'>{dataGaji.tunjanganTransport}</p>
-                                        </td>
-                                        <td className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
-                                            <p className='text-black dark:text-white'>{dataGaji.uangMakan}</p>
-                                        </td>
-                                        <td className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
-                                            <p className='text-black dark:text-white'>{dataGaji.jumlahPotongan}</p>
-                                        </td>
-                                        <td className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
-                                            <p className='text-black dark:text-white'>{dataGaji.totalGaji}</p>
-                                        </td>
-                                        <td className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
-                                            <div className='flex items-center space-x-3.5'>
-                                                <button className='hover:text-black'>
-                                                    <FaRegEdit className="text-primary text-xl hover:text-black dark:hover:text-white" />
-                                                </button>
-                                                <button className='hover:text-black'>
-                                                    <BsTrash3 className="text-danger text-xl hover:text-black dark:hover:text-white" />
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                );
-                            })}
+                            {loading ? (
+                                <tr>
+                                    <td colSpan="10" className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
+                                        <p className='text-black dark:text-white'>Loading...</p>
+                                    </td>
+                                </tr>
+                            ) : error ? (
+                                <tr>
+                                    <td colSpan="10" className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
+                                        <p className='text-red-500'>{error}</p>
+                                    </td>
+                                </tr>
+                            ) : dataGaji.length === 0 ? (
+                                <tr>
+                                    <td colSpan="10" className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
+                                        <p className='text-black dark:text-white'>No salary data found</p>
+                                    </td>
+                                </tr>
+                            ) : (
+                                dataGaji.map((gaji) => {
+                                    return (
+                                        <tr key={gaji.id}>
+                                            <td className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
+                                                <p className='text-black dark:text-white'>{gaji.nik}</p>
+                                            </td>
+                                            <td className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
+                                                <p className='text-black dark:text-white'>{gaji.nama_pegawai}</p>
+                                            </td>
+                                            <td className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
+                                                <p className='text-black dark:text-white'>{gaji.jenis_kelamin}</p>
+                                            </td>
+                                            <td className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
+                                                <p className='text-black dark:text-white'>{gaji.nama_jabatan || gaji.jabatan}</p>
+                                            </td>
+                                            <td className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
+                                                <p className='text-black dark:text-white'>{gaji.gaji_pokok?.toLocaleString() || '0'}</p>
+                                            </td>
+                                            <td className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
+                                                <p className='text-black dark:text-white'>{gaji.tj_transport?.toLocaleString() || '0'}</p>
+                                            </td>
+                                            <td className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
+                                                <p className='text-black dark:text-white'>{gaji.uang_makan?.toLocaleString() || '0'}</p>
+                                            </td>
+                                            <td className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
+                                                <p className='text-black dark:text-white'>{gaji.jumlah_potongan?.toLocaleString() || '0'}</p>
+                                            </td>
+                                            <td className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
+                                                <p className='text-black dark:text-white font-semibold'>{gaji.total_gaji?.toLocaleString() || '0'}</p>
+                                            </td>
+                                            <td className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
+                                                <div className='flex items-center space-x-3.5 justify-center'>
+                                                    <Link to={`/admin/master-data/data-jabatan`} className='text-primary hover:underline'>
+                                                        Edit Position
+                                                    </Link>
+                                                    <Link to={`/admin/transaksi/setting-potongan-gaji`} className='text-primary hover:underline'>
+                                                        Edit Deductions
+                                                    </Link>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })
+                            )}
                         </tbody>
                     </table>
                 </div>
@@ -222,7 +277,7 @@ const DataGaji = () => {
                 <div className='flex justify-between items-center mt-4 flex-col md:flex-row md:justify-between'>
                     <div className='flex items-center space-x-2'>
                         <span className='text-gray-5 dark:text-gray-4 text-sm py-4'>
-                            Showing {startIndex}-{endIndex} of {DataGajiPegawai.length} Data Gaji Pegawai
+                            Showing {startIndex + 1}-{Math.min(endIndex, allDataGaji.length)} of {allDataGaji.length} salary records
                         </span>
                     </div>
                     <div className='flex space-x-2 py-4'>

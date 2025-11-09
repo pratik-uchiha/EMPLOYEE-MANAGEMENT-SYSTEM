@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import DefaultLayoutAdmin from '../../../../layout/DefaultLayoutAdmin';
-import DataJabatanPeople from '../../../../utils/DataJabatanPeople';
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { BreadcrumbAdmin, ButtonOne } from '../../../../components';
 import { FaRegEdit, FaPlus } from 'react-icons/fa'
 import { BsTrash3 } from 'react-icons/bs'
@@ -10,16 +9,49 @@ import { BiSearch } from 'react-icons/bi'
 const ITEMS_PER_PAGE = 4;
 
 const DataJabatan = () => {
+    const navigate = useNavigate();
     const [currentPage, setCurrentPage] = useState(1);
     const [startIndex, setStartIndex] = useState(0);
     const [endIndex, setEndIndex] = useState(ITEMS_PER_PAGE);
     const [dataJabatan, setDataJabatan] = useState([]);
+    const [allDataJabatan, setAllDataJabatan] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
 
-    const totalPages = Math.ceil(DataJabatanPeople.length / ITEMS_PER_PAGE);
+    // Fetch data from API
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                setLoading(true);
+                const res = await fetch('http://localhost:5000/data_jabatan', {
+                    credentials: 'include'
+                });
+                if (!res.ok) {
+                    if (res.status === 401) {
+                        navigate('/admin/login');
+                        return;
+                    }
+                    throw new Error('Failed to fetch position data');
+                }
+                const data = await res.json();
+                setAllDataJabatan(data);
+                setDataJabatan(data.slice(startIndex, endIndex));
+                setError(null);
+            } catch (err) {
+                console.error('Error fetching data:', err);
+                setError(err.message);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchData();
+    }, []);
+
+    const totalPages = Math.ceil(allDataJabatan.length / ITEMS_PER_PAGE);
 
     useEffect(() => {
-        setDataJabatan(DataJabatanPeople.slice(startIndex, endIndex));
-    }, [startIndex, endIndex]);
+        setDataJabatan(allDataJabatan.slice(startIndex, endIndex));
+    }, [startIndex, endIndex, allDataJabatan]);
 
     const goToPrevPage = () => {
         if (currentPage > 1) {
@@ -40,10 +72,10 @@ const DataJabatan = () => {
 
     return (
         <DefaultLayoutAdmin>
-            <BreadcrumbAdmin pageName='Data Jabatan' />
+            <BreadcrumbAdmin pageName='Positions' />
             <Link to="/admin/master-data/data-jabatan/form-data-jabatan" >
                 <ButtonOne  >
-                    <span>Tambah Jabatan</span>
+                    <span>Add Position</span>
                     <span>
                         <FaPlus />
                     </span>
@@ -68,16 +100,16 @@ const DataJabatan = () => {
                         <thead>
                             <tr className='bg-gray-2 text-left dark:bg-meta-4'>
                                 <th className='py-4 px-4 font-medium text-black dark:text-white'>
-                                    Jabatan
+                                    Position
                                 </th>
                                 <th className='py-4 px-4 font-medium text-black dark:text-white'>
-                                    Gaji Pokok
+                                    Basic Salary
                                 </th>
                                 <th className='py-4 px-4 font-medium text-black dark:text-white'>
-                                    Tunjangan Transport
+                                    Transport Allowance
                                 </th>
                                 <th className='py-4 px-4 font-medium text-black dark:text-white'>
-                                    Uang Makan
+                                    Meal Allowance
                                 </th>
                                 <th className='py-4 px-4 font-medium text-black dark:text-white'>
                                     Total
@@ -88,37 +120,80 @@ const DataJabatan = () => {
                             </tr>
                         </thead>
                         <tbody>
-                            {dataJabatan.map((dataJabatan) => {
-                                return (
-                                    <tr key={dataJabatan.id}>
-                                        <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
-                                            <p className='text-black dark:text-white'>{dataJabatan.titleJabatan}</p>
-                                        </td>
-                                        <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
-                                            <p className='text-black dark:text-white'>{dataJabatan.gajiPokok}</p>
-                                        </td>
-                                        <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
-                                            <p className='text-black dark:text-white'>{dataJabatan.tunjanganTransport}</p>
-                                        </td>
-                                        <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
-                                            <p className='text-black dark:text-white'>{dataJabatan.uangMakan}</p>
-                                        </td>
-                                        <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
-                                            <p className='text-black dark:text-white'>{dataJabatan.total}</p>
-                                        </td>
-                                        <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
-                                            <div className='flex items-center space-x-3.5'>
-                                                <button className='hover:text-black'>
-                                                    <FaRegEdit className="text-primary text-xl hover:text-black dark:hover:text-white" />
-                                                </button>
-                                                <button className='hover:text-black'>
-                                                    <BsTrash3 className="text-danger text-xl hover:text-black dark:hover:text-white" />
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                );
-                            })}
+                            {loading ? (
+                                <tr>
+                                    <td colSpan="6" className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
+                                        <p className='text-black dark:text-white'>Loading...</p>
+                                    </td>
+                                </tr>
+                            ) : error ? (
+                                <tr>
+                                    <td colSpan="6" className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
+                                        <p className='text-red-500'>{error}</p>
+                                    </td>
+                                </tr>
+                            ) : dataJabatan.length === 0 ? (
+                                <tr>
+                                    <td colSpan="6" className='border-b border-[#eee] py-5 px-4 text-center dark:border-strokedark'>
+                                        <p className='text-black dark:text-white'>No position data found</p>
+                                    </td>
+                                </tr>
+                            ) : (
+                                dataJabatan.map((jabatan) => {
+                                    const total = (jabatan.gaji_pokok || 0) + (jabatan.tj_transport || 0) + (jabatan.uang_makan || 0);
+                                    return (
+                                        <tr key={jabatan.id}>
+                                            <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
+                                                <p className='text-black dark:text-white'>{jabatan.nama_jabatan}</p>
+                                            </td>
+                                            <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
+                                                <p className='text-black dark:text-white'>{jabatan.gaji_pokok?.toLocaleString() || 0}</p>
+                                            </td>
+                                            <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
+                                                <p className='text-black dark:text-white'>{jabatan.tj_transport?.toLocaleString() || 0}</p>
+                                            </td>
+                                            <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
+                                                <p className='text-black dark:text-white'>{jabatan.uang_makan?.toLocaleString() || 0}</p>
+                                            </td>
+                                            <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
+                                                <p className='text-black dark:text-white'>{total.toLocaleString()}</p>
+                                            </td>
+                                            <td className='border-b border-[#eee] py-5 px-4 dark:border-strokedark'>
+                                                <div className='flex items-center space-x-3.5'>
+                                                    <Link to={`/admin/master-data/data-jabatan/edit/${jabatan.id}`}>
+                                                        <button className='hover:text-black'>
+                                                            <FaRegEdit className="text-primary text-xl hover:text-black dark:hover:text-white" />
+                                                        </button>
+                                                    </Link>
+                                                    <button 
+                                                        onClick={async () => {
+                                                            if (window.confirm('Are you sure you want to delete this position?')) {
+                                                                try {
+                                                                    const res = await fetch(`http://localhost:5000/data_jabatan/${jabatan.id}`, {
+                                                                        method: 'DELETE',
+                                                                        credentials: 'include'
+                                                                    });
+                                                                    if (res.ok) {
+                                                                        window.location.reload();
+                                                                    } else {
+                                                                        const data = await res.json();
+                                                                        alert(data.msg || 'Failed to delete position');
+                                                                    }
+                                                                } catch (err) {
+                                                                    alert('Error deleting position');
+                                                                }
+                                                            }
+                                                        }}
+                                                        className='hover:text-black'
+                                                    >
+                                                        <BsTrash3 className="text-danger text-xl hover:text-black dark:hover:text-white" />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })
+                            )}
                         </tbody>
                     </table>
                 </div>
@@ -126,7 +201,7 @@ const DataJabatan = () => {
                 <div className='flex justify-between items-center mt-4 flex-col md:flex-row md:justify-between'>
                     <div className='flex items-center space-x-2'>
                         <span className='text-gray-5 dark:text-gray-4 text-sm py-4'>
-                            Showing {startIndex}-{endIndex} of {DataJabatanPeople.length} Data Jabatan
+                            Showing {startIndex + 1}-{Math.min(endIndex, allDataJabatan.length)} of {allDataJabatan.length} Data Jabatan
                         </span>
                     </div>
                     <div className='flex space-x-2 py-4'>

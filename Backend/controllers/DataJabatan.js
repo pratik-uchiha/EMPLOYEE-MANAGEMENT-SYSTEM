@@ -2,7 +2,7 @@ import DataJabatan from "../models/DataJabatanModel.js";
 import DataPegawai from "../models/DataPegawaiModel.js";
 import {Op} from "sequelize";
 
-// menampilkan semua data jabatan
+// show all job positions data
 export const getDataJabatan = async (req, res) => {
     try {
         let response;
@@ -15,7 +15,7 @@ export const getDataJabatan = async (req, res) => {
                 }]
             });
         }else{
-            if(req.userId !== DataJabatan.userId) return res.status(403).json({msg: "Akses terlarang"});
+            if(req.userId !== DataJabatan.userId) return res.status(403).json({msg: "Access denied"});
             await DataJabatan.update({
                 nama_jabatan, gaji_pokok, tj_transport, uang_makan
             },{
@@ -30,39 +30,32 @@ export const getDataJabatan = async (req, res) => {
     }
 }
 
-// method untuk tambah data jabatan
+// method to add a job position
 export const createDataJabatan = async (req, res) => {
     const {
-            id_jabatan, nama_jabatan, gaji_pokok, tj_transport, uang_makan
+            nama_jabatan, gaji_pokok, tj_transport, uang_makan
         } = req.body;
     try {
         if(req.hak_akses === "admin"){
             await DataJabatan.create({
-                id_jabatan: id_jabatan,
                 nama_jabatan: nama_jabatan,
-                gaji_pokok: gaji_pokok,
-                tj_transport: tj_transport,
-                uang_makan: uang_makan,
+                gaji_pokok: parseInt(gaji_pokok),
+                tj_transport: parseInt(tj_transport),
+                uang_makan: parseInt(uang_makan),
                 userId: req.userId
             });
+            res.status(201).json({msg: "Job position created successfully"});
         }else{
-            if(req.userId !== DataJabatan.userId) return res.status(403).json({msg: "Akses terlarang"});
-            await DataJabatan.update({
-                nama_jabatan, gaji_pokok, tj_transport, uang_makan
-            },{
-                where:{
-                    [Op.and]:[ {id_jabatan: jabatan.id_jabatan} , {userId: req.userId}]
-                },
-            });
+            return res.status(403).json({msg: "Access denied"});
         }
-        res.status(201).json({msg: "Data Jabatan Created Successfuly"});
     } catch (error) {
+        console.error('Error creating job position:', error);
         res.status(500).json({msg: error.message});
     }
 
 }
 
-// method untuk update data jabatan
+// method to update a job position
 export const updateDataJabatan = async (req, res) => {
     try {
         const jabatan = await DataJabatan.findOne({
@@ -70,7 +63,7 @@ export const updateDataJabatan = async (req, res) => {
                 id: req.params.id
             }
         });
-        if(!jabatan) return res.status(404).json({msg: "Data tidak ditemukan"});
+    if(!jabatan) return res.status(404).json({msg: "Data not found"});
         const {nama_jabatan, gaji_pokok, tj_transport, uang_makan} = req.body;
         if(req.hak_akses === "admin"){
             await DataJabatan.update({
@@ -81,7 +74,7 @@ export const updateDataJabatan = async (req, res) => {
                 }
             });
         }else{
-            if(req.userId !== DataJabatan.userId) return res.status(403).json({msg: "Akses terlarang"});
+            if(req.userId !== DataJabatan.userId) return res.status(403).json({msg: "Access denied"});
             await DataJabatan.update({
                 nama_jabatan, gaji_pokok, tj_transport, uang_makan
             },{
@@ -96,7 +89,7 @@ export const updateDataJabatan = async (req, res) => {
     }
 }
 
-// method untuk delete data jabatan
+// method to delete a job position
 export const deleteDataJabatan = async (req, res) => {
     try {
         const jabatan = await DataJabatan.findOne({
@@ -104,7 +97,7 @@ export const deleteDataJabatan = async (req, res) => {
                 id: req.params.id
             }
         });
-        if(!jabatan) return res.status(404).json({msg: "Data tidak ditemukan"});
+    if(!jabatan) return res.status(404).json({msg: "Data not found"});
         if(req.hak_akses === "admin"){
             await jabatan.destroy({
                 where: {
@@ -112,14 +105,14 @@ export const deleteDataJabatan = async (req, res) => {
                 }
             });
         }else{
-            if(req.userId !== jabatan.userId) return res.status(403).json({msg: "Akses terlarang"});
+            if(req.userId !== jabatan.userId) return res.status(403).json({msg: "Access denied"});
             await jabatan.destroy({
                 where:{
                     [Op.and]:[ {id_jabatan: jabatan.id_jabatan} , {userId: req.userId}]
                 },
             });
         }
-        res.status(200).json({msg: "Data Jabatan deleted successfully"});
+    res.status(200).json({msg: "Job position deleted successfully"});
     } catch (error) {
         res.status(500).json({msg: error.message});
     }

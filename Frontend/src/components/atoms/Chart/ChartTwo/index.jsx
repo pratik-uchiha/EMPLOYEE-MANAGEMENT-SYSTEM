@@ -6,14 +6,13 @@ class ChartTwo extends Component {
     super(props)
 
     this.state = {
-      series: [6, 4,],
       options: {
         chart: {
           fontFamily: 'Satoshi, sans-serif',
           type: 'donut',
         },
         colors: ['#3C50E0', '#0FADCF'],
-        labels: ['Karyawan Tetap', 'Karyawan Tidak Tetap'],
+        labels: this.props.labels || ['Permanent Employee', 'Temporary Employee'],
         legend: {
           show: false,
           position: 'bottom',
@@ -54,12 +53,14 @@ class ChartTwo extends Component {
   }
 
   render() {
+    const series = this.props.series || [6, 4]
+    const options = { ...this.state.options, labels: this.props.labels || this.state.options.labels }
     return (
       <div className='col-span-12 rounded-sm border border-stroke bg-white px-5 pt-7.5 pb-5 shadow-default dark:border-strokedark dark:bg-boxdark sm:px-7.5 xl:col-span-5'>
         <div className='mb-3 justify-between gap-4 sm:flex'>
           <div>
             <h5 className='text-xl font-semibold text-black dark:text-white'>
-              Status Pegawai
+              Employee Status
             </h5>
           </div>
           <div>
@@ -99,8 +100,8 @@ class ChartTwo extends Component {
         <div className='mb-2'>
           <div id='chartTwo' className='mx-auto flex justify-center'>
             <ReactApexChart
-              options={this.state.options}
-              series={this.state.series}
+              options={options}
+              series={series}
               type='donut'
             />
           </div>
@@ -110,18 +111,18 @@ class ChartTwo extends Component {
           <div className='w-full px-8 sm:w-1/2'>
             <div className='flex w-full items-center'>
               <span className='mr-2 block h-3 w-full max-w-3 rounded-full bg-primary'></span>
-              <p className='flex w-full justify-between text-sm font-medium text-black dark:text-white'>
-                <span> Karyawan Tetap </span>
-                <span> 6 </span>
+                <p className='flex w-full justify-between text-sm font-medium text-black dark:text-white'>
+                <span> {(options.labels && options.labels[0]) || 'Permanent Employee'} </span>
+                <span> {series[0]} </span>
               </p>
             </div>
           </div>
           <div className='w-full px-8 sm:w-1/2'>
             <div className='flex w-full items-center'>
               <span className='mr-2 block h-3 w-full max-w-3 rounded-full bg-[#8FD0EF]'></span>
-              <p className='flex w-full justify-between text-sm font-medium text-black dark:text-white'>
-                <span> Karyawan Tidak Tetap </span>
-                <span> 4 </span>
+                <p className='flex w-full justify-between text-sm font-medium text-black dark:text-white'>
+                <span> {(options.labels && options.labels[1]) || 'Temporary Employee'} </span>
+                <span> {series[1]} </span>
               </p>
             </div>
           </div>
